@@ -1,359 +1,684 @@
-<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
-{
-  "name": "Korea Healthcare News",
-  "schemaVersion": 1,
-  "description": "Live, unified (newest-first) dashboard of Korea healthcare/pharma/biotech news from 5 sources, with a 12-company Watchlist filter (Celltrion, Samsung Biologics, Samsung Bioepis, SK bioscience, SK Biopharm, Daewoong, Alteogen, LigaChem Bio, ABL Bio, Yuhan, Hanmi, HLB). Refreshed by a daily scheduled task."
-}
-</script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Korea Healthcare News Dashboard</title>
 <style>
-  :root {
-    color-scheme: light;
-    --ink: #14171f;
-    --sub: #5b6270;
-    --faint: #9aa0aa;
-    --line: #e7e9ee;
-    --bg: #f4f5f8;
-    --card: #ffffff;
-    --accent: #b91c3c;
-    --accent-soft: #fdecef;
-  }
+  :root { color-scheme: light; --ink:#14171f; --sub:#5b6270; --faint:#9aa0aa; --line:#e7e9ee; --bg:#f4f5f8; --card:#fff; --accent:#b91c3c; --accent-soft:#fdecef; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-  }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 60px; }
-
-  .topbar {
-    background: linear-gradient(135deg, #14171f 0%, #23283a 55%, #3a1f2b 100%);
-    color: #fff;
-    padding: 28px 20px 22px;
-    margin-bottom: 22px;
-  }
-  .topbar-inner { max-width: 1040px; margin: 0 auto; }
-  .eyebrow {
-    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-    color: #ffb4c2; font-weight: 700; margin-bottom: 6px;
-  }
-  h1 { font-size: 26px; margin: 0 0 6px; font-weight: 800; letter-spacing: -0.01em; }
-  .sub { color: #c7cad6; font-size: 13.5px; max-width: 640px; line-height: 1.5; }
-
-  .stat-strip {
-    display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap;
-  }
-  .stat {
-    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 10px; padding: 9px 14px; min-width: 110px;
-  }
-  .stat .num { font-size: 18px; font-weight: 800; line-height: 1.15; }
-  .stat .lbl { font-size: 10.5px; color: #b7bbc8; text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
-
-  .controls { display: flex; gap: 10px; margin: 4px 0 12px; flex-wrap: wrap; align-items: center; }
-  .search-wrap { position: relative; flex: 1; min-width: 240px; }
-  .search-wrap span {
-    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-    color: var(--faint); font-size: 14px; pointer-events: none;
-  }
-  .controls input[type="text"] {
-    width: 100%; padding: 10px 12px 10px 32px; border: 1px solid var(--line);
-    border-radius: 10px; font-size: 14px; background: #fff; color: var(--ink);
-  }
-  .controls input[type="text"]:focus { outline: 2px solid #14171f22; border-color: #b7bcc9; }
-
-  .filter-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
-  .filter-row .label {
-    font-size: 10.5px; color: var(--faint); font-weight: 800; text-transform: uppercase;
-    letter-spacing: .06em; margin-right: 4px; min-width: 62px;
-  }
-  .filter-btn {
-    padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 999px;
-    font-size: 12.5px; cursor: pointer; color: #40454f; transition: all .12s ease;
-  }
-  .filter-btn:hover { border-color: #c3c8d1; background: #fafafc; }
-  .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-
-  .count-line { font-size: 12px; color: var(--faint); margin: 10px 2px 14px; display: flex; justify-content: space-between; }
-
-  .grid { display: flex; flex-direction: column; gap: 10px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--card-accent, #c9cdd6);
-    border-radius: 10px; padding: 14px 16px; transition: box-shadow .15s ease, transform .15s ease;
-  }
-  .card:hover { box-shadow: 0 4px 16px rgba(20,23,31,0.08); transform: translateY(-1px); }
-  .card a.title {
-    font-size: 15px; font-weight: 650; color: var(--ink); text-decoration: none; line-height: 1.4;
-  }
-  .card a.title:hover { text-decoration: underline; }
-  .card .snippet { font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.55; }
-  .card .row2 { display: flex; gap: 6px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
-  .tag {
-    font-size: 10.5px; padding: 3px 9px; border-radius: 999px; font-weight: 700; white-space: nowrap;
-  }
-  .tag.date { background: #f1f2f4; color: var(--sub); font-weight: 600; }
-  .tag.c1 { background: #e7f6ec; color: #1c7a3e; }
-  .tag.c2 { background: #fdf0e3; color: #a15c07; }
-  .tag.c3 { background: #eaf1fd; color: #1e58b0; }
-  .tag.c4 { background: #f7e9f7; color: #8a2d8a; }
-  .tag.c5 { background: #fdeaea; color: #b5342f; }
-  .tag.company { background: var(--accent-soft); color: var(--accent); border: 1px solid #f6c9d1; }
-
-  footer {
-    margin-top: 32px; font-size: 11.5px; color: var(--faint); line-height: 1.7;
-    border-top: 1px solid var(--line); padding-top: 16px;
-  }
-  footer a { color: #6b7280; }
-  .hidden { display: none !important; }
-  .empty-msg { color: var(--faint); font-size: 13px; padding: 40px 0; text-align: center; }
-
-  @media (max-width: 560px) {
-    h1 { font-size: 21px; }
-    .stat { min-width: 90px; padding: 8px 10px; }
-    .filter-row .label { width: 100%; margin-bottom: 2px; }
-  }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px 60px; }
+  .topbar { background:linear-gradient(135deg,#14171f 0%,#23283a 55%,#3a1f2b 100%); color:#fff; padding:28px 20px 22px; margin-bottom:22px; }
+  .topbar-inner { max-width:1040px; margin:0 auto; }
+  .eyebrow { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#ffb4c2; font-weight:700; margin-bottom:6px; }
+  h1 { font-size:26px; margin:0 0 6px; font-weight:800; letter-spacing:-0.01em; }
+  .sub { color:#c7cad6; font-size:13.5px; max-width:640px; line-height:1.5; }
+  .stat-strip { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .stat { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:9px 14px; min-width:110px; }
+  .stat .num { font-size:18px; font-weight:800; line-height:1.15; }
+  .stat .lbl { font-size:10.5px; color:#b7bbc8; text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+  .controls { display:flex; gap:10px; margin:4px 0 12px; flex-wrap:wrap; align-items:center; }
+  .search-wrap { position:relative; flex:1; min-width:240px; }
+  .search-wrap span { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--faint); font-size:14px; pointer-events:none; }
+  .controls input[type="text"] { width:100%; padding:10px 12px 10px 32px; border:1px solid var(--line); border-radius:10px; font-size:14px; background:#fff; color:var(--ink); }
+  .controls input[type="text"]:focus { outline:2px solid #14171f22; border-color:#b7bcc9; }
+  .filter-row { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
+  .filter-row .label { font-size:10.5px; color:var(--faint); font-weight:800; text-transform:uppercase; letter-spacing:.06em; margin-right:4px; min-width:62px; }
+  .filter-btn { padding:6px 12px; border:1px solid var(--line); background:#fff; border-radius:999px; font-size:12.5px; cursor:pointer; color:#40454f; transition:all .12s ease; }
+  .filter-btn:hover { border-color:#c3c8d1; background:#fafafc; }
+  .filter-btn.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .count-line { font-size:12px; color:var(--faint); margin:10px 2px 14px; display:flex; justify-content:space-between; }
+  .grid { display:flex; flex-direction:column; gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--card-accent,#c9cdd6); border-radius:10px; padding:14px 16px; transition:box-shadow .15s ease, transform .15s ease; }
+  .card:hover { box-shadow:0 4px 16px rgba(20,23,31,0.08); transform:translateY(-1px); }
+  .card a.title { font-size:15px; font-weight:650; color:var(--ink); text-decoration:none; line-height:1.4; }
+  .card a.title:hover { text-decoration:underline; }
+  .card .snippet { font-size:13px; color:var(--sub); margin-top:6px; line-height:1.55; }
+  .card .row2 { display:flex; gap:6px; margin-top:10px; align-items:center; flex-wrap:wrap; }
+  .tag { font-size:10.5px; padding:3px 9px; border-radius:999px; font-weight:700; white-space:nowrap; }
+  .tag.date { background:#f1f2f4; color:var(--sub); font-weight:600; }
+  .tag.c1 { background:#e7f6ec; color:#1c7a3e; }
+  .tag.c2 { background:#fdf0e3; color:#a15c07; }
+  .tag.c3 { background:#eaf1fd; color:#1e58b0; }
+  .tag.c4 { background:#f7e9f7; color:#8a2d8a; }
+  .tag.c5 { background:#fdeaea; color:#b5342f; }
+  .tag.company { background:var(--accent-soft); color:var(--accent); border:1px solid #f6c9d1; }
+  footer { margin-top:32px; font-size:11.5px; color:var(--faint); line-height:1.7; border-top:1px solid var(--line); padding-top:16px; }
+  footer a { color:#6b7280; }
+  .hidden { display:none !important; }
+  .empty-msg { color:var(--faint); font-size:13px; padding:40px 0; text-align:center; }
+  @media (max-width:560px) { h1{font-size:21px;} .stat{min-width:90px;padding:8px 10px;} .filter-row .label{width:100%;margin-bottom:2px;} }
 </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="eyebrow">Live news dashboard</div>
-      <h1>🇰🇷 Korea Healthcare News</h1>
-      <div class="sub">Pharma, biotech, medtech &amp; digital health headlines from five Korea-focused sources — merged into one feed, newest first.</div>
-      <div class="stat-strip" id="statStrip"></div>
-    </div>
-  </div>
-
+  <div class="topbar"><div class="topbar-inner">
+    <div class="eyebrow">Live news dashboard</div>
+    <h1>🇰🇷 Korea Healthcare News</h1>
+    <div class="sub">Pharma, biotech, medtech &amp; digital health headlines from five Korea-focused sources — merged into one feed, newest first.</div>
+    <div class="stat-strip" id="statStrip"></div>
+  </div></div>
   <div class="wrap">
-    <div class="controls">
-      <div class="search-wrap">
-        <span>⌕</span>
-        <input type="text" id="searchBox" placeholder="Search by keyword — AI, vaccine, FDA, biosimilar…" oninput="applyFilters()">
-      </div>
-    </div>
-
-    <div class="filter-row" id="sourceRow">
-      <span class="label">Source</span>
-      <button class="filter-btn active" data-src="all" onclick="setSource('all', this)">All</button>
-      <button class="filter-btn" data-src="BioSpectrum Asia" onclick="setSource('BioSpectrum Asia', this)">BioSpectrum Asia</button>
-      <button class="filter-btn" data-src="BusinessKorea" onclick="setSource('BusinessKorea', this)">BusinessKorea</button>
-      <button class="filter-btn" data-src="Korea Biomedical Review" onclick="setSource('Korea Biomedical Review', this)">Korea Biomedical Review</button>
-      <button class="filter-btn" data-src="Korea Herald Health" onclick="setSource('Korea Herald Health', this)">Korea Herald Health</button>
-      <button class="filter-btn" data-src="The Investor - Bio" onclick="setSource('The Investor - Bio', this)">The Investor (Bio)</button>
-    </div>
-
-    <div class="filter-row" id="companyRow">
-      <span class="label">Watchlist</span>
-      <button class="filter-btn active" data-co="all" onclick="setCompany('all', this)">All companies</button>
-      <button class="filter-btn" data-co="Celltrion" onclick="setCompany('Celltrion', this)">Celltrion</button>
-      <button class="filter-btn" data-co="Samsung Biologics" onclick="setCompany('Samsung Biologics', this)">Samsung Biologics</button>
-      <button class="filter-btn" data-co="Samsung Bioepis" onclick="setCompany('Samsung Bioepis', this)">Samsung Bioepis</button>
-      <button class="filter-btn" data-co="SK bioscience" onclick="setCompany('SK bioscience', this)">SK bioscience</button>
-      <button class="filter-btn" data-co="SK Biopharm" onclick="setCompany('SK Biopharm', this)">SK Biopharm</button>
-      <button class="filter-btn" data-co="Daewoong" onclick="setCompany('Daewoong', this)">Daewoong</button>
-      <button class="filter-btn" data-co="Alteogen" onclick="setCompany('Alteogen', this)">Alteogen</button>
-      <button class="filter-btn" data-co="LigaChem" onclick="setCompany('LigaChem', this)">LigaChem Bio</button>
-      <button class="filter-btn" data-co="ABL Bio" onclick="setCompany('ABL Bio', this)">ABL Bio</button>
-      <button class="filter-btn" data-co="Yuhan" onclick="setCompany('Yuhan', this)">Yuhan</button>
-      <button class="filter-btn" data-co="Hanmi" onclick="setCompany('Hanmi', this)">Hanmi</button>
-      <button class="filter-btn" data-co="HLB" onclick="setCompany('HLB', this)">HLB</button>
-    </div>
-
-    <div class="count-line">
-      <span id="countLine"></span>
-      <span id="updatedLine"></span>
-    </div>
-
+    <div class="controls"><div class="search-wrap"><span>⌕</span>
+      <input type="text" id="searchBox" placeholder="Search by keyword — AI, vaccine, FDA, biosimilar…" oninput="render()"></div></div>
+    <div class="filter-row" id="sourceRow"><span class="label">Source</span></div>
+    <div class="filter-row" id="companyRow"><span class="label">Watchlist</span></div>
+    <div class="count-line"><span id="countLine"></span><span id="updatedLine"></span></div>
     <div class="grid" id="results"></div>
     <div class="empty-msg hidden" id="emptyMsg">No articles match that filter. Try clearing the search or picking "All".</div>
-
     <footer>
       Sources: <a href="https://www.biospectrumasia.com/category/country/korea" target="_blank" rel="noopener">BioSpectrum Asia – Korea</a> ·
       <a href="https://www.businesskorea.co.kr/" target="_blank" rel="noopener">BusinessKorea – Healthcare &amp; Bio</a> ·
       <a href="https://www.koreabiomed.com" target="_blank" rel="noopener">Korea Biomedical Review</a> ·
       <a href="https://www.koreaherald.com/national/health" target="_blank" rel="noopener">Korea Herald – Health</a> ·
       <a href="https://www.theinvestor.co.kr/bio" target="_blank" rel="noopener">The Investor – Bio</a><br>
-      Refreshed daily (last checked Sep 5, 2026). All five sources were fetched successfully this run. BusinessKorea's dedicated S2N19 category-list URL again returned an unfiltered "all articles" list rather than a healthcare-only feed, so per standing guidance we relied on its homepage "Healthcare &amp; Bio" block (GC Wellbeing–Philippines launch, Medytox's raised 500 billion won damages claim against Daewoong, Indonesian regulator visit to Daewoong's research center, GC Wellbeing's China phase 3 partner data, Celltrion's Steqeyma US share) — BusinessKorea coverage remains thinner than the other four sources as a result. Notable items this run: Alteogen's fourth ALT-B4 licensing deal of the year, this time a $3.2 billion agreement with Novartis; Samsung Bioepis' Japan approval for its Stelara biosimilar; Samsung Biologics' ex-EVP joining MEDIPOST as president; Hanmi Pharmaceutical's once-weekly hyperinsulinism drug advancing in global phase 2 alongside its earlier $2.3 billion Genentech obesity deal; Celltrion's Steqeyma crossing 16%+ US market share and its Japan SteQeyma IV launch; Daewoong's Nabota partner training push and Medytox damages dispute; SK Biopharmaceuticals' Nvidia B200 AI buildout and Xcopri patent settlement; and Yuhan's API supply contracts up 54% YoY. HLB, LigaChem Bio and ABL Bio coverage remained thin again this run despite active searching — no fresh company-specific hits surfaced across the five sources today. Articles are kept for roughly 45 days (60 days for Watchlist-company articles), capped at ~25 per source; "Watchlist" chips highlight articles mentioning that company by name.
+      Refreshed Dec 11, 2026. BusinessKorea's Bio &amp; Healthcare list page returned a stale cached snapshot (Oct 8), so the homepage block was used; several BusinessKorea and Korea Biomedical Review dates are estimated from article ID. Korea Herald item on a tomato plant virus excluded as off-topic. No HLB coverage found in any source this run. Articles are kept for roughly 45 days (60 days for Watchlist-company articles), capped at ~25 per source; "Watchlist" chips highlight articles mentioning that company by name.
     </footer>
   </div>
-
 <script>
-// Article data — replaced by the daily scheduled refresh.
 const ARTICLES = [
-  {source:"BioSpectrum Asia", date:"2026-09-03", title:"Korea's Alteogen inks $3.2 B deal with Novartis for development of Hybrozyme-enabled subcutaneous products", url:"https://www.biospectrumasia.com/news/51/28312/koreas-alteogen-inks-3-2-b-deal-with-novartis-for-development-of-hybrozyme-enabled-subcutaneous-products.html", snippet:"South Korea based Alteogen Inc. has entered into an option and license agreement with Novartis for the development and commercialization of Hybrozyme-enabled subcutaneous products."},
-  {source:"BioSpectrum Asia", date:"2026-09-01", title:"Korea's GC Biopharma collaborates with French firm Osivax to develop next-gen influenza vaccine", url:"https://www.biospectrumasia.com/news/51/28301/koreas-gc-biopharma-collaborates-with-french-firm-osivax-to-develop-next-gen-influenza-vaccine-.html", snippet:"Osivax, a France based clinical-stage biopharmaceutical company developing differentiated influenza vaccines, has partnered with Korea's GC Biopharma to develop a next-generation flu vaccine."},
-  {source:"BioSpectrum Asia", date:"2026-08-28", title:"Korea's Samsung Biologics announces approx $2 B rights offering to fund next-phase expansion", url:"https://www.biospectrumasia.com/news/51/28284/koreas-samsung-biologics-announces-approx-2-b-rights-offering-to-fund-next-phase-expansion.html", snippet:"South Korea-based Samsung Biologics, a leading contract development and manufacturing organization (CDMO), has announced a rights offering of approximately $2 billion to fund its next-phase expansion."},
-  {source:"BioSpectrum Asia", date:"2026-08-27", title:"WHO expands global regulatory capacity through new collaborating centre in Korea", url:"https://www.biospectrumasia.com/news/51/28267/who-expands-global-regulatory-capacity-through-new-collaborating-centre-in-korea.html", snippet:"The World Health Organization (WHO) has designated the Global Harmonisation Centre (GHC) in the Republic of Korea as a new WHO collaborating centre to expand global regulatory capacity."},
-  {source:"BioSpectrum Asia", date:"2026-08-26", title:"Korea's SK Biopharmaceuticals partners with Biohaven for epilepsy treatment", url:"https://www.biospectrumasia.com/news/51/28262/koreas-sk-biopharmaceuticals-partners-with-biohaven-for-epilepsy-treatment.html", snippet:"US-based Biohaven and SK Biopharmaceuticals, based in South Korea, have announced a strategic global licensing and collaboration agreement."},
-  {source:"BioSpectrum Asia", date:"2026-08-25", title:"Korea's Hanmi Pharm signs $2.3 B deal with Genentech for novel obesity therapy", url:"https://www.biospectrumasia.com/news/51/28253/koreas-hanmi-pharm-signs-2-3-b-deal-with-genentech-for-novel-obesity-therapy.html", snippet:"South Korea-based Hanmi Pharm has entered into an exclusive licensing agreement with Genentech, a member of the Roche Group, for a novel obesity therapy."},
-  {source:"BioSpectrum Asia", date:"2026-08-24", title:"GC Biopharma's Hunter Syndrome treatment 'Hunterase' receives drug approval in India and Taiwan", url:"https://www.biospectrumasia.com/news/51/28254/gc-biopharmas-hunter-syndrome-treatment-hunterase-receives-drug-approval-in-india-and-taiwan.html", snippet:"GC Biopharma, a leading global pharmaceutical company based in South Korea, has announced that its Hunter syndrome treatment Hunterase has received drug approval in India and Taiwan."},
-  {source:"BioSpectrum Asia", date:"2026-08-24", title:"Korea's Rznomics joins Lilly Gateway Labs in US to accelerate RNA Therapeutics", url:"https://www.biospectrumasia.com/news/51/28242/koreas-rznomics-joins-lilly-gateway-labs-in-us-to-accelerate-rna-therapeutics.html", snippet:"South Korea based Rznomics Inc, a biopharmaceutical company specialising in the development of RNA-based gene therapies, has joined Eli Lilly's Gateway Labs incubator in the US."},
-  {source:"BioSpectrum Asia", date:"2026-08-21", title:"Korea's Crescom inks MoU with UKM Medical College in Malaysia for bone age analysis", url:"https://www.biospectrumasia.com/news/51/28234/koreas-crescom-inks-mou-with-ukm-medical-college-in-malaysia-for-bone-age-analysis.html", snippet:"South Korea-based Crescom, a company specialising in musculoskeletal medical artificial intelligence (AI), has signed a MoU with UKM Medical College in Malaysia for bone age analysis."},
-  {source:"BioSpectrum Asia", date:"2026-08-20", title:"Korean medtech player Rayence launches portable X-ray diagnostic solutions", url:"https://www.biospectrumasia.com/news/51/28221/korean-medtech-player-rayence-launches-portable-x-ray-diagnostic-solutions-.html", snippet:"Rayence, a South Korea-based leader in digital X-ray detectors and medical imaging solutions, has announced the launch of new portable X-ray diagnostic solutions."},
-  {source:"BioSpectrum Asia", date:"2026-08-17", title:"Adneuris Therapeutics inks $35 M deal with Maruishi Pharma to advance Cebranopadol in Japan and South Korea", url:"https://www.biospectrumasia.com/news/51/28197/adneuris-therapeutics-inks-35-m-deal-with-maruishi-pharma-to-advance-cebranopadol-in-japan-and-south-korea.html", snippet:"Adneuris Therapeutics, a wholly owned subsidiary of Tris Pharma advancing a new kind of pain medicine, has entered a licensing agreement with Maruishi Pharma for Cebranopadol in Japan and South Korea."},
-  {source:"BioSpectrum Asia", date:"2026-08-14", title:"Korea's Coreline Soft partners with Optellum to advance AI across lung cancer pathway", url:"https://www.biospectrumasia.com/news/51/28195/koreas-coreline-soft-partners-with-optellum-to-advance-ai-across-lung-cancer-pathway.html", snippet:"UK-based Optellum and South Korea's Coreline Soft have announced their intent to collaborate across geographies to advance AI-powered tools across the lung cancer care pathway."},
-  {source:"BioSpectrum Asia", date:"2026-08-13", title:"Dx&Vx expands KRNA nucleic acid stabilisation programme into Latin America", url:"https://www.biospectrumasia.com/news/51/28193/dxvx-expands-krna-nucleic-acid-stabilisation-programme-into-latin-america.html", snippet:"South Korean biopharmaceutical company Dx&Vx has signed two material transfer agreements in Latin America for its KRNA nucleic acid stabilisation platform."},
-  {source:"BioSpectrum Asia", date:"2026-08-12", title:"NVIDIA and KAIST establish research lab to accelerate AI innovation in Korea", url:"https://www.biospectrumasia.com/news/51/28184/nvidia-and-kaist-establish-research-lab-to-accelerate-ai-innovation-in-korea.html", snippet:"NVIDIA and the Korea Advanced Institute of Science and Technology (KAIST) have announced the launch of a joint AI research lab in Korea."},
-  {source:"BioSpectrum Asia", date:"2026-08-05", title:"Zuellig Pharma's John Graham on strengthening medicine authenticity across Asia", url:"https://www.biospectrumasia.com/opinion/51/28153/zuellig-pharmas-john-graham-on-strengthening-medicine-authenticity-across-asia.html", snippet:"Counterfeit and unauthorised healthcare products remain a persistent risk across Asia, particularly where fragmented distribution networks make oversight difficult."},
-  {source:"BioSpectrum Asia", date:"2026-08-05", title:"Korea's medtech firm Ainex Corporation inks deal with Singapore's National University Hospital", url:"https://www.biospectrumasia.com/news/51/28150/koreas-medtech-firm-ainex-corporation-inks-deal-with-singapores-national-university-hospital.html", snippet:"South Korea-based Ainex Corporation, a medical AI company specialising in gastrointestinal endoscopy, has signed an agreement with Singapore's National University Hospital."},
-  {source:"BioSpectrum Asia", date:"2026-08-01", title:"Amorepacific Holdings and HIGHER Corporation announce collaboration on beauty and medical aesthetics in Korea", url:"https://www.biospectrumasia.com/news/51/28127/amorepacific-holdings-and-higher-corporation-announce-collaboration-on-beauty-and-medical-aesthetics-in-korea.html", snippet:"Amorepacific Holdings has signed a strategic investment agreement with Korean startup HIGHER Corporation, a medical aesthetics company."},
-  {source:"BioSpectrum Asia", date:"2026-07-30", title:"DKSH Korea expands strategic partnership with Novartis for hypertension treatment", url:"https://www.biospectrumasia.com/news/51/28122/dksh-korea-expands-strategic-partnership-with-novartis-for-hypertension-treatment.html", snippet:"DKSH Business Unit Healthcare has expanded its partnership with Novartis for a hypertension treatment in Korea."},
-  {source:"BioSpectrum Asia", date:"2026-07-29", title:"Korea and Singapore ink MoU to advance regulatory science cooperation across Asia", url:"https://www.biospectrumasia.com/news/51/28116/korea-and-singapore-ink-mou-to-advance-regulatory-science-cooperation-across-asia.html", snippet:"The Korea Regulatory Science Center, led by Director General Oh Jae-ho, has signed a Memorandum of Understanding to advance regulatory science cooperation across Asia."},
-  {source:"BioSpectrum Asia", date:"2026-07-28", title:"Boston Scientific highlights pulsed field ablation's growing role in APAC atrial fibrillation care", url:"https://www.biospectrumasia.com/news/51/28114/boston-scientific-highlights-pulsed-field-ablations-growing-role-in-apac-atrial-fibrillation-care.html", snippet:"Boston Scientific highlighted pulsed field ablation's expanding role in atrial fibrillation care across the Asia-Pacific region."},
-  {source:"BioSpectrum Asia", date:"2026-07-28", title:"HoneyNaps registers as CRO with Korea National Enterprise for Clinical Trials", url:"https://www.biospectrumasia.com/news/51/28109/honeynaps-registers-as-cro-with-korea-national-enterprise-for-clinical-trials.html", snippet:"HoneyNaps has officially registered as a Contract Research Organization with the Korea National Enterprise for Clinical Trials."},
-  {source:"BioSpectrum Asia", date:"2026-07-27", title:"Korean startup Progeneer signs $390 M deal for cancer vaccine platform", url:"https://www.biospectrumasia.com/news/51/28103/korean-startup-progeneer-signs-390-m-deal-for-cancer-vaccine-platform.html", snippet:"South Korea-based startup Progeneer has signed a non-exclusive licensing agreement worth up to $390 million for its cancer vaccine platform."},
-  {source:"BioSpectrum Asia", date:"2026-07-24", title:"Korea's GCCL and GemPharmatech sign MoU to advance global drug discovery and development services", url:"https://www.biospectrumasia.com/news/51/28097/koreas-gccl-and-gempharmatech-sign-mou-to-advance-global-drug-discovery-and-development-services.html", snippet:"GCCL, a South Korea-based provider of clinical trial sample analysis, and China/US-based GemPharmatech have signed an MoU to advance global drug discovery and development services."},
-  {source:"BioSpectrum Asia", date:"2026-07-23", title:"Novartis to invest KRW 140 B in Korea's radioligand therapy ecosystem", url:"https://www.biospectrumasia.com/news/51/28083/novartis-to-invest-krw-140-b-in-koreas-radioligand-therapy-ecosystem.html", snippet:"The Ministry of Health and Welfare and Novartis have signed a Memorandum of Understanding to invest about KRW 140 billion in Korea's radioligand therapy ecosystem."},
-  {source:"BioSpectrum Asia", date:"2026-07-22", title:"Korea's Seegene receives US FDA Emergency Use Authorisation for Multiplex PCR Assay", url:"https://www.biospectrumasia.com/news/51/28072/koreas-seegene-receives-us-fda-emergency-use-authorisation-for-multiplex-pcr-assay.html", snippet:"South Korea-based Seegene said its US subsidiary Seegene USA received emergency use authorisation from the US FDA for a multiplex PCR assay."},
-
-  {source:"BusinessKorea", date:"2026-09-04", title:"GC Wellbeing Launches Giselle Ligne in Philippines", url:"https://www.businesskorea.co.kr/news/articleView.html?idxno=276214", snippet:"GC Wellbeing has launched its Giselle Ligne collagen booster brand in the Philippines as part of its overseas expansion push."},
-  {source:"BusinessKorea", date:"2026-09-03", title:"Medytox Raises Daewoong Damages Claim to 500 Billion Won", url:"https://www.businesskorea.co.kr/news/articleView.html?idxno=276167", snippet:"Medytox officially announced it had submitted an application to amend the purport of its claim against Daewoong, raising the damages sought to 500 billion won."},
-  {source:"BusinessKorea", date:"2026-09-02", title:"Indonesian Regulator Visits Daewoong Research Center", url:"https://www.businesskorea.co.kr/news/articleView.html?idxno=276141", snippet:"A high-level delegation from the Indonesian Food and Drug Authority (BPOM) visited the Magok Research Center of Daewoong Pharmaceutical."},
-  {source:"BusinessKorea", date:"2026-09-01", title:"GC Wellbeing Partner Reports Successful Phase 3 Trial in China", url:"https://www.businesskorea.co.kr/news/articleView.html?idxno=276123", snippet:"A next-generation fat-dissolving drug candidate partnered with GC Wellbeing has reported positive results in a Phase 3 clinical trial in China."},
-  {source:"BusinessKorea", date:"2026-09-01", title:"Celltrion's Steqeyma Tops 16% U.S. Market Share", url:"https://www.businesskorea.co.kr/news/articleView.html?idxno=276117", snippet:"In the US ustekinumab market, Celltrion's autoimmune disease treatment Steqeyma exceeded a 16% market share."},
-
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Sky Labs soars 171% in Kosdaq debut, eyes global expansion", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33047", snippet:"Sky Labs surged more than 170 percent above its initial public offering price as the Korean digital healthcare company made its Kosdaq debut and outlined plans to expand its cuffless blood pressure monitoring business globally."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"GC Biopharma pushes into senior flu vaccine market with phase 2/3 trial", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33050", snippet:"GC Biopharma said Korea's Ministry of Food and Drug Safety has approved a phase 2/3 clinical trial of GC3114B, its high-immunogenicity influenza vaccine candidate."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Samsung Bioepis gets Japan nod for Stelara biosimilar", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33046", snippet:"Samsung Bioepis said its 130 mg intravenous formulation of an ustekinumab biosimilar referencing Stelara has received marketing approval in Japan."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Hanmi's once-weekly hyperinsulinism drug advances in global phase 2", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33053", snippet:"Hanmi Pharmaceutical said it has completed the core treatment period of a global phase 2 trial of efpegerglucagon (HM15136), its once-weekly treatment candidate for congenital hyperinsulinism."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Opdivo moves closer to Korea coverage in esophageal, liver cancers, setting up price battle", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33052", snippet:"Bristol Myers Squibb's immunotherapy Opdivo has cleared a key hurdle toward expanded reimbursement in Korea for first-line treatment of esophageal squamous cell carcinoma."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Curocell's CAR-T therapy Rimqarto clears key reimbursement hurdle", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33051", snippet:"Curocell's CAR-T cell therapy Rimqarto has cleared a key reimbursement hurdle in Korea, moving the treatment closer to national health insurance coverage."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Kolmar Korea becomes 1st K-beauty firm invited to Premiere Vision Paris", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33048", snippet:"Kolmar Korea said it became the first Korean cosmetics company invited to Premiere Vision Paris, as the cosmetics manufacturer seeks to strengthen ties between beauty and fashion."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Pfizer's Enbrel gains Korean reimbursement for non-radiographic axial spondyloarthritis", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33045", snippet:"Pfizer Korea said its tumor necrosis factor inhibitor Enbrel has gained national health insurance reimbursement for patients with severe active non-radiographic axial spondyloarthritis."},
-  {source:"Korea Biomedical Review", date:"2026-09-04", title:"Kakao Healthcare earns EcoVadis silver rating for sustainability", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33049", snippet:"Kakao Healthcare said it has received a silver medal in the EcoVadis sustainability assessment, placing the Korean digital healthcare company among the top 15 percent of companies assessed."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Novartis deal caps Alteogen's banner year as ALT-B4 moves into commercial era", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33036", snippet:"Alteogen has secured its fourth ALT-B4 licensing agreement of 2026, this time with Novartis, marking another step in the Korean biotech's shift from individual technology transfers to a broader commercial platform."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Can a one-shot gene therapy change the lifetime cost of hemophilia B?", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33039", snippet:"Hemophilia B has traditionally required lifelong treatment to replace the clotting factor patients cannot produce on their own, but gene therapy is raising the possibility of a one-time treatment."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Peptron begins construction of second Osong plant, targets 2028 completion", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33041", snippet:"Peptron, a Korean biotech company, has begun construction of a second plant in Osong as it prepares to expand global development and commercialization of drugs based on its long-acting delivery platform."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Doctors urge health ministry to address Mounjaro price gap as illegal imports surge", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33038", snippet:"The Korean medical community is calling on health authorities to intervene over Mounjaro's domestic pricing, warning that a wide price gap with overseas markets could be encouraging illegal imports."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Korea approves Sephience for phenylketonuria treatment", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33042", snippet:"The Ministry of Food and Drug Safety said it has approved Sephience (sepiapterin) for the treatment of hyperphenylalaninemia in patients with phenylketonuria."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Celltrion's Steqeyma reaches 16.2% share of US ustekinumab market: IQVIA", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33033", snippet:"Celltrion's ustekinumab biosimilar Steqeyma reached a 16.2 percent share of the U.S. market in July, continuing to gain ground about 18 months after its launch."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Daewoong trains global Nabota partners as botulinum toxin business expands", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33032", snippet:"Daewoong Pharmaceutical is bringing together key personnel from its global botulinum toxin partners in Jeju to strengthen their commercial and academic capabilities as Nabota expands."},
-  {source:"Korea Biomedical Review", date:"2026-09-03", title:"Medytox wins Colombian approval for 3 Atiere fillers", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33031", snippet:"Medytox, a Korean biopharmaceutical company specializing in botulinum toxin therapies, said Colombia's drug regulator had approved three of its Atiere hyaluronic acid filler products."},
-  {source:"Korea Biomedical Review", date:"2026-09-02", title:"SK biopharmaceuticals loads up on Nvidia B200s for AI drug research", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33023", snippet:"SK biopharmaceuticals said it has secured access to 128 of Nvidia's B200 chips to build large-scale computing power for drug research."},
-  {source:"Korea Biomedical Review", date:"2026-09-02", title:"Ex-Samsung Biologics executive to co-lead Korea's MEDIPOST", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33030", snippet:"MEDIPOST, a Korean stem-cell therapy developer, said it has hired Min Ho-sung, a former executive vice president of Samsung Biologics, as president."},
-  {source:"Korea Biomedical Review", date:"2026-09-02", title:"Samsung bio architect Ko Han-sung helps shape group's next growth chapter", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33014", snippet:"As Samsung broadens its biopharmaceutical ambitions beyond biosimilars and contract development and manufacturing into innovative drugs and next-generation modalities, attention is turning to Ko Han-sung."},
-  {source:"Korea Biomedical Review", date:"2026-09-02", title:"Yuhan's disclosed API deals jump 54% to nearly 400 billion won", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33012", snippet:"Yuhan Corp.'s disclosed active pharmaceutical ingredient supply contracts have reached nearly 400 billion won ($291 million) this year, up about 54 percent from all of 2025."},
-  {source:"Korea Biomedical Review", date:"2026-09-02", title:"Onconic's Jaqbo improves reflux symptoms in real-world study", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33011", snippet:"Onconic Therapeutics, a subsidiary of Jeil Pharmaceutical, said a large observational study of its acid-reflux drug Jaqbo showed significant symptom improvement."},
-  {source:"Korea Biomedical Review", date:"2026-09-01", title:"After 550-day wait, Winrevair seeks Korea's 100-day reimbursement fast track", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33006", snippet:"MSD Korea has applied to put pulmonary arterial hypertension drug Winrevair (sotatercept) on Korea's new 100-day reimbursement fast track."},
-  {source:"Korea Biomedical Review", date:"2026-09-01", title:"Pfizer launches Korea's 1st oral CGRP drug for both migraine treatment, prevention", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33008", snippet:"Pfizer Korea has launched Nurtec ODT, Korea's first oral calcitonin gene-related peptide receptor antagonist approved for both acute migraine treatment and prevention."},
-  {source:"Korea Biomedical Review", date:"2026-09-01", title:"ViGenCell begins 1st treatment under Korea's regenerative medicine framework", url:"https://www.koreabiomed.com/news/articleView.html?idxno=33010", snippet:"Korean cell therapy developer ViGenCell said it has begun the country's first treatment under a new advanced regenerative medicine framework, using its VT-EBV-N therapy."},
-
-  {source:"Korea Herald Health", date:"2026-08-30", title:"Korea's medical tourism continues double-digit growth", url:"https://www.koreaherald.com/article/10856464", snippet:"Foreign card spending on medical services in South Korea jumped 66.5 percent in July from a year earlier, extending a rapid expansion in the country's medical tourism industry."},
-  {source:"Korea Herald Health", date:"2026-08-25", title:"Simple test may help spot older drivers at higher crash risk", url:"https://www.koreaherald.com/article/10850530", snippet:"A new study suggests that a combination of cognitive performance and educational background may help identify older drivers at a higher risk of serious crashes, researchers at Seoul National University Bundang Hospital found."},
-  {source:"Korea Herald Health", date:"2026-08-20", title:"Say 'Ah' for two seconds, AI can detect aspiration risk", url:"https://www.koreaherald.com/article/10847230", snippet:"Seoul National University Bundang Hospital said it has developed a method to identify people at risk of aspiration by having them say 'Ah' for two seconds after eating."},
-  {source:"Korea Herald Health", date:"2026-08-14", title:"Stay on guard. Mosquitoes could be back", url:"https://www.koreaherald.com/article/10841431", snippet:"Health authorities caution that mosquito populations may increase again after the heat wave, urging local governments in high-risk areas to strengthen comprehensive control measures."},
-  {source:"Korea Herald Health", date:"2026-08-03", title:"Korean women gain a bigger say in contraception: study", url:"https://www.koreaherald.com/article/10829299", snippet:"Women in South Korea are using contraception more consistently, while a growing share say they have the primary say in deciding whether to use it, according to a new study."},
-  {source:"Korea Herald Health", date:"2026-07-23", title:"S. Korea, Japan lead Asia in life expectancy at 84.1 years: study", url:"https://www.koreaherald.com/article/10817748", snippet:"The high-income Asia-Pacific region, which includes South Korea and Japan, recorded Asia's highest average life expectancy at 84.1 years in 2023, a study showed."},
-
-  {source:"The Investor - Bio", date:"2026-08-31", title:"From 118 kg to a new life: A doctor's journey with obesity drugs", url:"https://www.theinvestor.co.kr/article/10857774", snippet:"For most of his life, cardiologist Chang Hyoung-woo treated his obesity with the familiar prescription of diet, exercise and willpower, before turning to a new generation of obesity drugs."},
-  {source:"The Investor - Bio", date:"2026-08-27", title:"Daewoong secures US patent allowance for anti-aging mRNA technology", url:"https://www.theinvestor.co.kr/article/10854531", snippet:"Daewoong Pharmaceutical has received a patent allowance from the US Patent and Trademark Office for an ionizable lipid technology used in its eTurna messenger RNA delivery platform."},
-  {source:"The Investor - Bio", date:"2026-08-21", title:"Celltrion expands Japan push with SteQeyma IV launch", url:"https://www.theinvestor.co.kr/article/10848223", snippet:"Celltrion said it has launched the intravenous formulation of SteQeyma for autoimmune diseases in Japan, now also covering Crohn's disease and significantly expanding its treatment scope."},
-  {source:"The Investor - Bio", date:"2026-08-19", title:"SK Biopharmaceuticals settles first US patent dispute over Xcopri", url:"https://www.theinvestor.co.kr/article/10845797", snippet:"SK Biopharmaceuticals said it has reached a settlement with Indian generic drugmaker MSN Laboratories in a US patent dispute over cenobamate, its epilepsy treatment sold as Xcopri."},
-  {source:"The Investor - Bio", date:"2026-08-06", title:"Celltrion's record quarter sparks target-price upgrades", url:"https://www.theinvestor.co.kr/article/10833396", snippet:"Celltrion's record second-quarter results have prompted a wave of target-price upgrades from Korean and global brokerages, highlighting its fast-growing portfolio and improving profitability."},
-  {source:"The Investor - Bio", date:"2026-08-06", title:"Alteogen lands $365m licensing deal", url:"https://www.theinvestor.co.kr/article/10832484", snippet:"Korean biotechnology firm Alteogen said it has signed an exclusive licensing agreement worth up to $365 million with a global pharmaceutical company."},
-  {source:"The Investor - Bio", date:"2026-08-02", title:"Matica Bio zeroes in on bridging global biotech with Korea", url:"https://www.theinvestor.co.kr/article/10828300", snippet:"Matica Biotechnology is positioning Korea as a strategic destination for investigator-initiated trials by offering an integrated platform combining manufacturing, clinical development and regulatory support."},
-  {source:"The Investor - Bio", date:"2026-07-30", title:"Daewoong's botulinum toxin Nabota enters Kuwait", url:"https://www.theinvestor.co.kr/article/10826207", snippet:"Daewoong Pharmaceutical's botulinum toxin brand Nabota has entered Kuwait, expanding its presence to seven Middle Eastern markets."},
-  {source:"The Investor - Bio", date:"2026-07-30", title:"Yuhan brings DangQLac to Mexico in Latin America push", url:"https://www.theinvestor.co.kr/article/10826107", snippet:"Yuhan said it has launched its blood sugar management probiotic DangQLac, sold locally as Glucobiotic, in Mexico as part of its push into the Latin American dietary supplement market."},
-  {source:"The Investor - Bio", date:"2026-07-29", title:"Celltrion to unveil obesity drug milestone before year-end", url:"https://www.theinvestor.co.kr/article/10824777", snippet:"Celltrion said it expects preclinical data for its next-generation obesity treatment candidate CT-G32 later this year, plus initial oncology clinical results in the first half of next year."},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-12-09",
+"title": "Korea launches training programme to strengthen ASEAN's capacity in public healthcare big data policy",
+"url": "https://www.biospectrumasia.com/news/51/28771/korea-launches-training-programme-to-strengthen-aseans-capacity-in-public-healthcare-big-data-policy.html",
+"snippet": "The Ministry of Health and Welfare and the Korea Human Resource Development Institute launched a programme on public healthcare big data policy for ASEAN officials."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-12-06",
+"title": "Merck partners with Korea's Binex for integrated development and manufacturing workflow",
+"url": "https://www.biospectrumasia.com/news/51/28759/merck-partners-with-koreas-binex-for-integrated-development-and-manufacturing-workflow.html",
+"snippet": "Merck and Binex have entered a strategic partnership combining Binex's CDMO development capabilities with Merck's bioprocessing offering."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-27",
+"title": "Dongwoon Anatech's saliva-based glucose monitoring device receives Korea's digital GMP certification",
+"url": "https://www.biospectrumasia.com/news/51/28728/dongwoon-anatechs-saliva-based-glucose-monitoring-device-receives-koreas-digital-gmp-certification.html",
+"snippet": "Dongwoon Anatech, a Korean fabless semiconductor company, received digital GMP certification for its saliva-based glucose monitoring device."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-26",
+"title": "Korea's Neurophet partners with Subtle Medical to combine PET imaging with advanced quantitative analysis",
+"url": "https://www.biospectrumasia.com/news/51/28727/koreas-neurophet-partners-with-subtle-medical-to-combine-pet-imaging-with-advanced-quantitative-analysis.html",
+"snippet": "Neurophet, a Korean AI company for brain disorders, is partnering with Subtle Medical on PET imaging analysis."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-24",
+"title": "Lunit and M42 partner to advance AI-powered early detection of lung cancer in UAE",
+"url": "https://www.biospectrumasia.com/news/51/28722/lunit-and-m42-partner-to-advance-ai-powered-early-detection-of-lung-cancer-in-uae.html",
+"snippet": "Lunit announced a strategic collaboration with Abu Dhabi's M42 on AI-based early lung cancer detection."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-20",
+"title": "Korea introduces public healthcare AI network to connect regional hospitals",
+"url": "https://www.biospectrumasia.com/news/51/28711/korea-introduces-public-healthcare-ai-network-to-connect-regional-hospitals.html",
+"snippet": "The Ministry of Health and Welfare launched a national public healthcare AI network linking regional hospitals."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-19",
+"title": "Thyroscope and TORC strategically collaborate to advance AI-driven precision medicine in thyroid eye disease",
+"url": "https://www.biospectrumasia.com/news/51/28701/thyroscope-and-torc-strategically-collaborate-to-advance-ai-driven-precision-medicine-in-thyroid-eye-disease.html",
+"snippet": "Korea's Thyroscope and The Orbital Radiology Center have signed a memorandum of understanding on thyroid eye disease."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-18",
+"title": "Korea's LOTTE Biologics secures major commercial manufacturing agreement ahead of Songdo Plant 1 launch",
+"url": "https://www.biospectrumasia.com/news/51/28698/koreas-lotte-biologics-secures-major-commercial-manufacturing-agreement-ahead-of-songdo-plant-1-launch.html",
+"snippet": "LOTTE Biologics has announced a major commercial manufacturing deal with a global pharmaceutical company."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-17",
+"title": "10x Genomics expands global research in blood-based diagnostics for autoimmune disease",
+"url": "https://www.biospectrumasia.com/news/51/28685/10x-genomics-expands-global-research-in-blood-based-diagnostics-for-autoimmune-disease-.html",
+"snippet": "10x Genomics has announced two new research collaborations to find blood-based biomarkers of autoimmune disease."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-13",
+"title": "Korea and China deepen traditional medicine cooperation through joint research and exchanges",
+"url": "https://www.biospectrumasia.com/news/51/28665/korea-and-china-deepen-traditional-medicine-cooperation-through-joint-research-and-exchanges.html",
+"snippet": "South Korea's Ministry of Health and Welfare held the 19th meeting of its joint traditional medicine committee with China."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-09",
+"title": "Roche opens up new possibilities for genomic research in APAC with next-generation sequencing technology",
+"url": "https://www.biospectrumasia.com/news/51/28656/roche-opens-up-new-possibilities-for-genomic-research-in-apac-with-next-generation-sequencing-technology.html",
+"snippet": "Roche is pushing its next-generation sequencing offering in Asia Pacific following a global launch."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-06",
+"title": "Korea's IVI supports Minapharm for development of Bundibugyo ebolavirus vaccine",
+"url": "https://www.biospectrumasia.com/news/51/28655/koreas-ivi-supports-minapharm-for-development-of-bundibugyo-ebolavirus-vaccine.html",
+"snippet": "The International Vaccine Institute has joined Bayer and CEPI on an Ebola vaccine effort."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-11-02",
+"title": "Merck opens €300 M Asia-Pacific bioprocessing centre in Daejeon, South Korea",
+"url": "https://www.biospectrumasia.com/news/51/28624/merck-opens-300-m-asia-pacific-bioprocessing-centre-in-daejeon-south-korea.html",
+"snippet": "Merck has opened its new Asia-Pacific bioprocessing production centre in Daejeon."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-30",
+"title": "BioMarin signs deal worth $475 M with Korea's GC Biopharma and Hanmi Pharm for potential treatment of Fabry Disease",
+"url": "https://www.biospectrumasia.com/news/51/28621/biomarin-signs-deal-worth-475-m-with-koreas-gc-biopharma-and-hanmi-pharm-for-potential-treatment-of-fabry-disease.html",
+"snippet": "BioMarin has signed an exclusive worldwide license agreement with GC Biopharma and Hanmi for a Fabry disease candidate."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-30",
+"title": "BIX 2026 Closes: From Brain Signals to Business Signals, Korea's Biotech Agenda Comes Into Focus",
+"url": "https://www.biospectrumasia.com/analysis/51/28614/bix-2026-closes-from-brain-signals-to-business-signals-koreas-biotech-agenda-comes-into-focus.html",
+"snippet": "BIOPLUS-INTERPHEX KOREA 2026 closed at COEX with its shortest conference day."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-29",
+"title": "Stem-Cell Therapies Are No Longer a Distant Promise — The Real Challenge Is Delivering Lasting Results",
+"url": "https://www.biospectrumasia.com/analysis/51/28607/stem-cell-therapies-are-no-longer-a-distant-promise-the-real-challenge-is-delivering-lasting-results.html",
+"snippet": "Regenerative medicine is moving from lab discoveries toward clinical use, and the main challenge is durable results."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-29",
+"title": "BIX 2026 Day 2: When Big Pharma Comes Knocking, Is Korea Ready to Answer?",
+"url": "https://www.biospectrumasia.com/analysis/51/28605/bix-2026-day-2-when-big-pharma-comes-knocking-is-korea-ready-to-answer.html",
+"snippet": "Day 2 of BIX 2026 asked what happens once a large pharma company wants a Korean asset."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-29",
+"title": "The Early-Mover Window: Why Biohealth Companies Should Look at Chuncheon Now",
+"url": "https://www.biospectrumasia.com/analysis/51/28604/the-early-mover-window-why-biohealth-companies-should-look-at-chuncheon-now.html",
+"snippet": "Chuncheon is presented as an emerging South Korean biohealth cluster that investors may be overlooking."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-29",
+"title": "“The Future of Brain–Computer Interfaces Will Be Measured by Independence, Not Laboratory Performance”",
+"url": "https://www.biospectrumasia.com/news/51/28603/the-future-of-braincomputer-interfaces-will-be-measured-by-independence-not-laboratory-performance.html",
+"snippet": "Brain-computer interfaces are moving beyond experimental stages into a new phase of development."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-28",
+"title": "BIX 2026 Day 1: Seoul Moves From the Lab Bench to the Deal Table",
+"url": "https://www.biospectrumasia.com/analysis/51/28595/bix-2026-day-1-seoul-moves-from-the-lab-bench-to-the-deal-table.html",
+"snippet": "BIOPLUS-INTERPHEX KOREA 2026 opened at COEX in Seoul with a first day focused on dealmaking."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-28",
+"title": "CELSET launches Korean Botulinum Toxin Type A brand for International Markets",
+"url": "https://www.biospectrumasia.com/news/51/28593/celset-launches-korean-botulinum-toxin-type-a-brand-for-international-markets.html",
+"snippet": "CELSET, a Korean medical aesthetics company, has launched its botulinum toxin brand SOLTOX for overseas markets."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-27",
+"title": "Korea's Ardens Lifescience wins MedTech Innovator Asia Pacific 2026 Grand Prize",
+"url": "https://www.biospectrumasia.com/news/51/28588/koreas-ardens-lifescience-wins-medtech-innovator-asia-pacific-2026-grand-prize-.html",
+"snippet": "MedTech Innovator has named Ardens Lifescience its 2026 Asia Pacific grand prize winner."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-26",
+"title": "Kaigene signs agreement worth $580 M with Korea's Celltrion for next-gen Anti-APRIL Antibody KG013",
+"url": "https://www.biospectrumasia.com/news/51/28577/kaigene-signs-agreement-worth-580-m-with-koreas-celltrion-for-next-gen-anti-april-antibody-kg013.html",
+"snippet": "US biotech Kaigene has agreed a deal with Korea's Celltrion covering its KG013 anti-APRIL antibody."
+},
+{
+"source": "BioSpectrum Asia",
+"date": "2026-10-22",
+"title": "Korea's Samsung Bioepis enters into landmark 10-Year agreement to supply Eculizumab to Brazil",
+"url": "https://www.biospectrumasia.com/news/51/28558/koreas-samsung-bioepis-enters-into-landmark-10-year-agreement-to-supply-eculizumab-to-brazil.html",
+"snippet": "Samsung Bioepis has signed a 10-year supply agreement for eculizumab in Brazil with its local partners."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-12-11",
+"title": "SillaGen Receives Japan Patent Registration Decision for SJ-640 Oncolytic Virus Technology",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=283495",
+"snippet": "SillaGen received a decision from Japan's patent office to register a patent for its next-generation oncolytic virus platform."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-12-10",
+"title": "YiPSCELL to Develop AI-Powered Autonomous Stem Cell Lab 'K-Cell'",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=283456",
+"snippet": "YiPSCELL will develop a general-purpose autonomous laboratory for stem cell work named K-Cell."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-12-09",
+"title": "Dr. Hyung Suk Moon of ILCHI Plastic Surgery Attends Endoface Masters Barcelona 2026",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=283383",
+"snippet": "ILCHI Plastic Surgery's medical director attended the Endo Face Masters course in Barcelona."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-12-09",
+"title": "Kolon TissueGene Plans Another Phase 3 Trial of TG-C After Two U.S. Trial Failures",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=283342",
+"snippet": "Kolon TissueGene plans an additional Phase 3 trial of its knee osteoarthritis therapy TG-C after two failed US trials."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-12-08",
+"title": "GC Biopharma Scores A, Silver In ESG Ratings",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=283147",
+"snippet": "GC Biopharma received an A in CDP's climate change category and an EcoVadis Silver medal."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-12-01",
+"title": "Samsung Biologics Earns CDP Water A List Again",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=282695",
+"snippet": "Samsung Biologics was named to CDP's water security A List again."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-11-19",
+"title": "Celltrion Extends Biosimilar Lead Across Asia",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=281725",
+"snippet": "Celltrion says its direct-sales model is keeping top market share for its flagship biosimilars in Malaysia, Singapore, Thailand and other Asian markets."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-11-18",
+"title": "LOTTE Biologics Holds Completion Ceremony for Songdo Bio Campus",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=281618",
+"snippet": "LOTTE Biologics held a completion ceremony for Plant 1 of its Songdo Bio Campus, with 120,000 liters of capacity."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-11-17",
+"title": "Hanmi Drugs Show Promise in Phase 1 Trials",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=281511",
+"snippet": "Hanmi Pharmaceutical reported early Phase 1 results for two next-generation anticancer drug candidates."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-11-17",
+"title": "Novofactory Receives Flawless FDA Assessment",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=281508",
+"snippet": "CG Bio says its Novofactory in Hwaseong passed an FDA human-tissue inspection with no observations."
+},
+{
+"source": "BusinessKorea",
+"date": "2026-10-13",
+"title": "Samsung Biologics Nears $2 Billion PolyPeptide Takeover",
+"url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=278731",
+"snippet": "Samsung Biologics has cleared a major hurdle in its proposed acquisition of a global peptide CDMO."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-10",
+"title": "SABCS 2026: LigaChem's ADC posts 47% response rate in breast cancer after Enhertu",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34153",
+"snippet": "An ADC built on LigaChem Biosciences technology produced responses in nearly half of a small group of heavily pretreated breast cancer patients."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-10",
+"title": "Korea's biohealth exports forecast to grow 15% in 2027 as cosmetics drive growth",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34156",
+"snippet": "Korea's biohealth exports are forecast to rise 15% in 2027, led by cosmetics."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-10",
+"title": "CG MedTech wins Korean approval for in-house production of 3D-printed spinal implant",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34164",
+"snippet": "CG MedTech received approval to manufacture its 3D-printed UniSpace Stand-Alone C Cage in-house, cutting costs."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-10",
+"title": "Access to medical subsidies to be expanded for rare disease patients starting in 2027",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34161",
+"snippet": "Korea will drop income and asset tests on family members for rare disease medical subsidies from 2027."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-10",
+"title": "Korea's IBD cases more than triple in 15 years as treatment shifts toward targeted therapies",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34158",
+"snippet": "IBD patients rose 3.5-fold from 2010 to 2024, while those on targeted therapies rose about 20-fold."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-10",
+"title": "CKD Bio wins Indonesian approval for halal-certified botulinum toxin Tyemvers",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34154",
+"snippet": "Indonesia's BPOM approved CKD Bio's internally developed botulinum toxin Tyemvers."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-09",
+"title": "Celltrion says allergy drug Omlyclo to replace Xolair on US regional insurer's formulary",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34137",
+"snippet": "Celltrion's omalizumab biosimilar Omlyclo will replace Xolair on a US regional health plan's formulary."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-09",
+"title": "Hanmi highlights early, intensive cholesterol and blood pressure control at APCIS 2026",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34145",
+"snippet": "A Hanmi Pharmaceutical-sponsored symposium focused on early, risk-tailored treatment with its dyslipidemia drugs."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-09",
+"title": "Daewoong secures licensing option for US biotech Qymune's bispecific cancer drug",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34143",
+"snippet": "Daewoong Pharmaceutical signed a co-development and option agreement with Qymune for T-cell engager QYM2."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-09",
+"title": "Korea finally approved its first abortion pill. When can women actually get it?",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34141",
+"snippet": "Korea approved its first abortion pill, but access is not expected until early 2027."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-09",
+"title": "Onconic targets muscle loss in cancer patients with OCN-501, expanding beyond obesity",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34149",
+"snippet": "Onconic Therapeutics is extending OCN-501 development from obesity into cancer cachexia."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-09",
+"title": "Data lapse at Korea's drug regulator leaves doctors' and clinics' names exposed on AI platforms",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34139",
+"snippet": "An MFDS data lapse left names of doctors and institutions in illegal rebate cases publicly accessible."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-09",
+"title": "Dong-A ST expands AI healthcare portfolio with exclusive DOU deal",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34144",
+"snippet": "Dong-A ST signed an exclusive distribution deal for AI clinical documentation and medication management tools."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-08",
+"title": "Hanmi Pharm CEO steps down after 9 months amid boardroom discord",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34129",
+"snippet": "Hanmi Pharmaceutical CEO Hwang Sang-yeon is stepping down nine months after taking office following disagreements with the board."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-08",
+"title": "Daewoong taps Italy's Menarini to expand diabetes drug Enblo into Africa",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34127",
+"snippet": "Daewoong Pharmaceutical licensed its SGLT2 inhibitor Enblo (enavogliflozin) to Menarini for Africa."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-08",
+"title": "Just 1% of eligible Alzheimer's patients in Korea have received lecanemab",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34133",
+"snippet": "About 6,000 patients have received lecanemab in Korea versus up to 770,000 estimated to qualify."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-08",
+"title": "LG Chem to exclusively market Merck's cardiovascular drug Concor in Korea",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34121",
+"snippet": "LG Chem gained exclusive rights to sell Merck Healthcare Korea's bisoprolol drug Concor."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-08",
+"title": "K-CAB architect takes helm at HK inno.N in Kolmar Group reshuffle",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34120",
+"snippet": "The researcher behind K-CAB was named CEO of HK inno.N."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-07",
+"title": "OliX's Lilly-licensed obesity and MASH drug candidate meets phase 1 safety goals",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34118",
+"snippet": "OliX's RNAi candidate OLX702A, licensed to Lilly, met its primary phase 1 safety endpoints."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-07",
+"title": "Binex, Merck partner to integrate biologics development, manufacturing and testing",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34067",
+"snippet": "Binex and Merck formed a strategic partnership to integrate biologics CDMO workflows."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-07",
+"title": "GC Genome expands AI blood test to cover 15 cancer types",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34107",
+"snippet": "GC Genome will launch ai-CANCERCH 15 Plus in January 2027, expanding from 10 to 15 cancer types."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-07",
+"title": "Celltrion's subcutaneous Herzuma meets pharmacokinetic equivalence criteria in P1",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34103",
+"snippet": "Celltrion's subcutaneous trastuzumab biosimilar showed PK equivalence to the original subcutaneous formulation."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-04",
+"title": "SK Biopharmaceuticals completes $795 million Biohaven licensing deal despite FDA partial clinical hold",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34084",
+"snippet": "SK Biopharmaceuticals completed its $795 million licensing deal with Biohaven despite an FDA partial clinical hold."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-02",
+"title": "Hanmi targets muscle loss as it expands obesity drug research beyond GLP-1",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34017",
+"snippet": "Hanmi is expanding its obesity research beyond GLP-1 to target muscle loss."
+},
+{
+"source": "Korea Biomedical Review",
+"date": "2026-12-02",
+"title": "Celltrion builds case for 2027 Japan launch of Remsima SC with 44-week data",
+"url": "https://www.koreabiomed.com/news/articleView.html?idxno=34015",
+"snippet": "Celltrion presented 44-week data supporting a 2027 Japan launch of Remsima SC."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-12-09",
+"title": "Seven years on, Korea approves first abortion pill: Who can access it?",
+"url": "https://www.koreaherald.com/article/10964078",
+"snippet": "Korea approved Mifegymiso, imported by Hyundai Pharmaceutical, which could be available from the first quarter of 2027."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-25",
+"title": "A ferry ride for cheaper weight-loss drugs",
+"url": "https://www.koreaherald.com/article/10949124",
+"snippet": "South Koreans are traveling to Japan to buy weight-loss drugs at a fraction of domestic prices."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-24",
+"title": "Blood in short supply, yet 100,000 units discarded annually",
+"url": "https://www.koreaherald.com/article/10947378",
+"snippet": "A government audit found 511,978 units of blood products were discarded between 2021 and 2025."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-22",
+"title": "Number of organ donors rises for first time in 3 years",
+"url": "https://www.koreaherald.com/article/10945074",
+"snippet": "Brain-dead organ donors rose to 394 after two years of decline."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-22",
+"title": "Young adults in need of care are up to 9 times as likely to use tranquilizers: report",
+"url": "https://www.koreaherald.com/article/10945032",
+"snippet": "Young adults living alone with health problems or disabilities were far more likely to use tranquilizers."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-19",
+"title": "The journey to Mongolia's first heart transplant",
+"url": "https://www.koreaherald.com/article/10942905",
+"snippet": "Mongolian doctors trained in South Korea watched a heart transplant at Incheon Sejong Hospital."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-11",
+"title": "Cigarette tax debate revived after 11 years without a hike",
+"url": "https://www.koreaherald.com/article/10933946",
+"snippet": "A medical expert proposed nearly doubling cigarette prices from 4,500 won to 8,500 won."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-09",
+"title": "Half of Korean men in their 30s, 40s classified as obese",
+"url": "https://www.koreaherald.com/article/10930654",
+"snippet": "A government analysis found obesity rates of 52.1% for men in their 30s and 53.1% for men in their 40s."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-11-04",
+"title": "Korea identifies protein that helps spread Alzheimer's-linked tau",
+"url": "https://www.koreaherald.com/article/10925506",
+"snippet": "Researchers found that the protein FAM84B helps tau move between brain cells."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-10-30",
+"title": "Korea to invite Mongolian medical professionals for training",
+"url": "https://www.koreaherald.com/article/10920880",
+"snippet": "A bilateral pilot program will train Mongolian medical professionals at South Korean facilities."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-10-30",
+"title": "Family members account for 40% of disability abuse cases",
+"url": "https://www.koreaherald.com/article/10920543",
+"snippet": "Reports of abuse against people with disabilities rose 9.6% to 6,608 in 2025."
+},
+{
+"source": "Korea Herald Health",
+"date": "2026-10-29",
+"title": "This Instagram doctor works to make trust go viral",
+"url": "https://www.koreaherald.com/article/10919049",
+"snippet": "An emergency physician with about 1.2 million Instagram followers interviews fellow doctors on the street."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-12-10",
+"title": "Lunit seeks FDA approval for AI-powered breast cancer risk prediction solution",
+"url": "https://www.theinvestor.co.kr/article/10965821",
+"snippet": "Lunit resubmitted a 510(k) application for its mammography-based breast cancer risk software, Insight IBR."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-12-10",
+"title": "MedPacto secures US patent for bone disease drug candidate",
+"url": "https://www.theinvestor.co.kr/article/10965817",
+"snippet": "MedPacto secured a US patent covering MP2021, a candidate for bone and autoimmune disorders."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-12-09",
+"title": "EuBiologics partners with Denmark's SSI on next-generation tuberculosis vaccine",
+"url": "https://www.theinvestor.co.kr/article/10964479",
+"snippet": "EuBiologics will manufacture Statens Serum Institut's next-generation tuberculosis vaccine candidate."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-12-08",
+"title": "LG H&H identifies new pathway to reverse UV-induced skin aging",
+"url": "https://www.theinvestor.co.kr/article/10962788",
+"snippet": "LG Household & Health Care and Hanyang University imaged how probiotic exosomes restore UV-damaged cell structures."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-12-08",
+"title": "CHA, Korean Society for Reproductive Medicine honor two fertility researchers",
+"url": "https://www.theinvestor.co.kr/article/10962782",
+"snippet": "Two professors received the sixth KSRM-CHA Award for fertility preservation and embryo implantation research."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-12-02",
+"title": "Korean drugmakers step up global search for next novel medicines",
+"url": "https://www.theinvestor.co.kr/article/10956951",
+"snippet": "Korean biopharma companies are setting up overseas innovation hubs and partnerships, with a focus on China."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-11-30",
+"title": "Celltrion opens China innovation hub to bolster pipeline",
+"url": "https://www.theinvestor.co.kr/article/10954232",
+"snippet": "Celltrion opened an open innovation center in Suzhou to scout Chinese biotech partners."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-11-27",
+"title": "Samsung Bioepis taps Chinese biotech startup to expand global R&D network",
+"url": "https://www.theinvestor.co.kr/article/10952068",
+"snippet": "Samsung Bioepis chose InnoTar Therapeutics as the first startup in a research program with China's ATLATL."
+},
+{
+"source": "The Investor - Bio",
+"date": "2026-11-12",
+"title": "CHA's Cha Kwang-yul unveils cell therapy vision at ISIR congress",
+"url": "https://www.theinvestor.co.kr/article/10935359",
+"snippet": "CHA's Cha Kwang-yul outlined plans for cell-based treatments and healthy aging at a keynote in Busan."
+}
 ];
-
-const SOURCE_COLORS = {
-  "BioSpectrum Asia": "c1",
-  "BusinessKorea": "c2",
-  "Korea Biomedical Review": "c3",
-  "Korea Herald Health": "c4",
-  "The Investor - Bio": "c5"
-};
-const SOURCE_HEX = { c1: "#1c7a3e", c2: "#a15c07", c3: "#1e58b0", c4: "#8a2d8a", c5: "#b5342f" };
-
-const WATCHLIST = ["Celltrion", "Samsung Biologics", "Samsung Bioepis", "SK bioscience", "SK Biopharm", "Daewoong", "Alteogen", "LigaChem", "ABL Bio", "Yuhan", "Hanmi", "HLB"];
-
-let activeSource = "all";
-let activeCompany = "all";
-
-function matchedCompanies(a) {
-  const hay = (a.title + " " + a.snippet);
-  return WATCHLIST.filter(c => hay.toLowerCase().includes(c.toLowerCase()));
+const SOURCES = ["BioSpectrum Asia","BusinessKorea","Korea Biomedical Review","Korea Herald Health","The Investor - Bio"];
+const SOURCE_COLORS = {"BioSpectrum Asia":"c1","BusinessKorea":"c2","Korea Biomedical Review":"c3","Korea Herald Health":"c4","The Investor - Bio":"c5"};
+const SOURCE_HEX = {c1:"#1c7a3e",c2:"#a15c07",c3:"#1e58b0",c4:"#8a2d8a",c5:"#b5342f"};
+const WATCHLIST = ["Celltrion","Samsung Biologics","Samsung Bioepis","SK bioscience","SK Biopharm","Daewoong","Alteogen","LigaChem","ABL Bio","Yuhan","Hanmi","HLB"];
+const CO_LABEL = {"LigaChem":"LigaChem Bio"};
+let activeSource="all", activeCompany="all";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function matchedCompanies(a){const h=(a.title+" "+a.snippet).toLowerCase();return WATCHLIST.filter(c=>h.includes(c.toLowerCase()));}
+function fmtDate(iso){return new Date(iso+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+function btn(row,label,val,kind){const b=document.createElement('button');b.className='filter-btn'+(val==='all'?' active':'');b.textContent=label;b.onclick=()=>{if(kind==='s')activeSource=val;else activeCompany=val;document.querySelectorAll('#'+row+' .filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();};document.getElementById(row).appendChild(b);}
+btn('sourceRow','All','all','s');SOURCES.forEach(s=>btn('sourceRow',s,s,'s'));
+btn('companyRow','All companies','all','c');WATCHLIST.forEach(c=>btn('companyRow',CO_LABEL[c]||c,c,'c'));
+function renderStats(){const d=ARTICLES.map(a=>a.date).sort();
+  document.getElementById('statStrip').innerHTML=`<div class="stat"><div class="num">${ARTICLES.length}</div><div class="lbl">Articles tracked</div></div><div class="stat"><div class="num">${SOURCES.length}</div><div class="lbl">Sources</div></div><div class="stat"><div class="num">${WATCHLIST.length}</div><div class="lbl">Watchlist companies</div></div><div class="stat"><div class="num" style="font-size:14px">${fmtDate(d[0])} –<br>${fmtDate(d[d.length-1])}</div><div class="lbl">Date range</div></div>`;
+  document.getElementById('updatedLine').textContent='Data as of '+fmtDate(d[d.length-1]);}
+function render(){
+  const q=document.getElementById('searchBox').value.trim().toLowerCase();
+  const items=ARTICLES.filter(a=>{
+    if(activeSource!=="all"&&a.source!==activeSource)return false;
+    if(activeCompany!=="all"&&!matchedCompanies(a).includes(activeCompany))return false;
+    return !q||(a.title+" "+a.snippet).toLowerCase().includes(q);
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  const r=document.getElementById('results');r.innerHTML="";
+  items.forEach(a=>{const t=SOURCE_COLORS[a.source]||"c1";const cs=matchedCompanies(a);
+    const c=document.createElement('div');c.className='card';c.style.setProperty('--card-accent',SOURCE_HEX[t]);
+    c.innerHTML=`<a class="title" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><div class="snippet">${esc(a.snippet)}</div><div class="row2"><span class="tag date">${fmtDate(a.date)}</span><span class="tag ${t}">${esc(a.source)}</span>${cs.map(x=>`<span class="tag company">★ ${esc(CO_LABEL[x]||x)}</span>`).join('')}</div>`;
+    r.appendChild(c);});
+  document.getElementById('countLine').textContent=items.length+' article'+(items.length===1?'':'s');
+  document.getElementById('emptyMsg').classList.toggle('hidden',items.length>0);
 }
-
-function fmtDate(iso) {
-  const d = new Date(iso + "T00:00:00");
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
-
-function renderStats() {
-  const dates = ARTICLES.map(a => a.date).sort();
-  const strip = document.getElementById('statStrip');
-  strip.innerHTML = `
-    <div class="stat"><div class="num">${ARTICLES.length}</div><div class="lbl">Articles tracked</div></div>
-    <div class="stat"><div class="num">${Object.keys(SOURCE_COLORS).length}</div><div class="lbl">Sources</div></div>
-    <div class="stat"><div class="num">${WATCHLIST.length}</div><div class="lbl">Watchlist companies</div></div>
-    <div class="stat"><div class="num" style="font-size:14px">${fmtDate(dates[0])} –<br>${fmtDate(dates[dates.length-1])}</div><div class="lbl">Date range</div></div>
-  `;
-  document.getElementById('updatedLine').textContent = `Data as of ${fmtDate(dates[dates.length-1])}`;
-}
-
-function render() {
-  const q = document.getElementById('searchBox').value.trim().toLowerCase();
-
-  let items = ARTICLES.filter(a => {
-    if (activeSource !== "all" && a.source !== activeSource) return false;
-    if (activeCompany !== "all" && !matchedCompanies(a).some(c => c.toLowerCase() === activeCompany.toLowerCase())) return false;
-    const hay = (a.title + " " + a.snippet).toLowerCase();
-    if (q && !hay.includes(q)) return false;
-    return true;
-  });
-
-  items = items.slice().sort((a, b) => b.date.localeCompare(a.date));
-
-  const results = document.getElementById('results');
-  results.innerHTML = "";
-
-  items.forEach(a => {
-    const tagClass = SOURCE_COLORS[a.source] || "c1";
-    const companies = matchedCompanies(a);
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.style.setProperty('--card-accent', SOURCE_HEX[tagClass] || '#c9cdd6');
-    card.innerHTML = `
-      <a class="title" href="${a.url}" target="_blank" rel="noopener">${a.title}</a>
-      <div class="snippet">${a.snippet}</div>
-      <div class="row2">
-        <span class="tag date">${fmtDate(a.date)}</span>
-        <span class="tag ${tagClass}">${a.source}</span>
-        ${companies.map(c => `<span class="tag company">★ ${c}</span>`).join('')}
-      </div>`;
-    results.appendChild(card);
-  });
-
-  document.getElementById('countLine').textContent = `${items.length} article${items.length===1?"":"s"}`;
-  document.getElementById('emptyMsg').classList.toggle('hidden', items.length > 0);
-}
-
-function setSource(src, btn) {
-  activeSource = src;
-  document.querySelectorAll('#sourceRow .filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-
-function setCompany(co, btn) {
-  activeCompany = co;
-  document.querySelectorAll('#companyRow .filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-
-function applyFilters() { render(); }
-
-renderStats();
-render();
+renderStats();render();
 </script>
 </body>
 </html>
+</body></html>
