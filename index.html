@@ -74,7 +74,7 @@
       <a href="https://www.koreabiomed.com" target="_blank" rel="noopener">Korea Biomedical Review</a> ·
       <a href="https://www.koreaherald.com/national/health" target="_blank" rel="noopener">Korea Herald – Health</a> ·
       <a href="https://www.theinvestor.co.kr/bio" target="_blank" rel="noopener">The Investor – Bio</a><br>
-      Refreshed Dec 26, 2026. Korea Biomedical Review, Korea Herald Health and BioSpectrum Asia Korea listings fetched. Skipped this run: BusinessKorea and The Investor – Bio pages (could not be fetched; checked via search only, no new Investor items); their earlier in-window articles are kept. Watchlist hits added this run: GC Biopharma–Hanmi Fabry deal; ASH 2026 blood cancer data incl. LigaChem and HLB Innovation (BusinessKorea). Articles are kept for roughly 45 days (60 days for Watchlist-company articles), capped at ~25 per source; "Watchlist" chips highlight articles mentioning that company by name.
+      Refreshed Dec 27, 2026. Direct section-page fetches were blocked this run for all five sources; items were gathered via web search and individual article pages (Korea Biomedical Review and The Investor – Bio listings, plus BusinessKorea, Korea Herald Health and BioSpectrum Asia articles found by search); earlier in-window articles are kept. Watchlist hits added this run: Hanmi (ASH 2026 tuspetinib AML data; CEO resignation), Celltrion (four-target obesity drug, The Investor). Articles are kept for roughly 45 days (60 days for Watchlist-company articles), capped at ~25 per source; "Watchlist" chips highlight articles mentioning that company by name.
     </footer>
   </div>
 <script>
@@ -199,6 +199,13 @@ const ARTICLES = [
   "snippet": "North Korea has removed its constitutional promise of free healthcare, long promoted as a point of socialist superiority."
  },
  {
+  "source": "Korea Herald Health",
+  "date": "2026-12-24",
+  "title": "Jeju, northern Gyeonggi to get their first tertiary hospitals",
+  "url": "https://www.koreaherald.com/article/10980140",
+  "snippet": "Jeju and northern Gyeonggi will each get their first tertiary hospital after the health ministry selected 47 of 63 applicants for 2027–2029."
+ },
+ {
   "source": "Korea Biomedical Review",
   "date": "2026-12-23",
   "title": "SK bioscience to withdraw Korean approval for its first Covid-19 vaccine",
@@ -255,6 +262,13 @@ const ARTICLES = [
   "snippet": "Kolon's Chungju plant passed an FDA preapproval inspection for pitavastatin calcium."
  },
  {
+  "source": "Korea Herald Health",
+  "date": "2026-12-23",
+  "title": "[Editorial] Telemedicine's delivery gap",
+  "url": "https://www.koreaherald.com/article/10977669",
+  "snippet": "The editorial argues limits on first-time patients, medication delivery and remote prescribing still leave remote areas without full telemedicine access."
+ },
+ {
   "source": "Korea Biomedical Review",
   "date": "2026-12-22",
   "title": "SK Biopharmaceuticals doses 1st patient in phase 1 trial of radiopharmaceutical SKL35501",
@@ -290,18 +304,32 @@ const ARTICLES = [
   "snippet": "From Wednesday, packs of cigarettes in South Korea will carry more graphic images and direct warnings than before."
  },
  {
-  "source": "BioSpectrum Asia",
-  "date": "2026-12-21",
-  "title": "Korea develops antibacterial gel to protect orthopaedic implants from infection",
-  "url": "https://www.biospectrumasia.com/news/51/28828/korea-develops-antibacterial-gel-to-protect-orthopaedic-implants-from-infection.html",
-  "snippet": "Infections following fracture surgery can have serious consequences."
+  "source": "Korea Herald Health",
+  "date": "2026-12-22",
+  "title": "Korea recasts China as global biotech race intensifies",
+  "url": "https://www.koreaherald.com/article/10977393",
+  "snippet": "Korean drugmakers are increasingly partnering with Chinese firms for talent, pipelines and clinical capabilities, despite strategic risks."
+ },
+ {
+  "source": "The Investor - Bio",
+  "date": "2026-12-22",
+  "title": "Celltrion advances four-target obesity drug toward US clinical trials",
+  "url": "https://www.theinvestor.co.kr/article/10977537",
+  "snippet": "Celltrion is moving its quadruple-agonist obesity candidate toward US clinical trials."
+ },
+ {
+  "source": "The Investor - Bio",
+  "date": "2026-12-22",
+  "title": "Korea recasts China as global biotech race intensifies",
+  "url": "https://www.theinvestor.co.kr/article/10977535",
+  "snippet": "Korean drugmakers are deepening partnerships with Chinese biotechs for pipelines and clinical capabilities amid the global biotech race."
  },
  {
   "source": "BioSpectrum Asia",
   "date": "2026-12-21",
   "title": "Korea develops antibacterial gel to protect orthopaedic implants from infection",
-  "url": "https://www.biospectrumasia.com/news/26/28828/korea-develops-antibacterial-gel-to-protect-orthopaedic-implants-from-infection.html",
-  "snippet": "Korean researchers have developed an antibacterial gel designed to protect orthopaedic implants from infection."
+  "url": "https://www.biospectrumasia.com/news/51/28828/korea-develops-antibacterial-gel-to-protect-orthopaedic-implants-from-infection.html",
+  "snippet": "Infections following fracture surgery can have serious consequences."
  },
  {
   "source": "BusinessKorea",
@@ -333,6 +361,13 @@ const ARTICLES = [
  },
  {
   "source": "BusinessKorea",
+  "date": "2026-12-21",
+  "title": "KT, Yonsei University Health System Launch 'AI-Ready' Medical Data Platform",
+  "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=284316",
+  "snippet": "KT and Yonsei University Health System will convert hospital data into FHIR-standard AI-ready formats, with pilot AI agents planned for 1H next year."
+ },
+ {
+  "source": "BusinessKorea",
   "date": "2026-12-19",
   "title": "Medical AI's 'Smartwatch Heart Failure Screening AI' Study Published in JACC",
   "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=284192",
@@ -351,13 +386,6 @@ const ARTICLES = [
   "title": "Biocytogen establishes Korean subsidiary to further strengthen strategic presence in Asia-Pacific",
   "url": "https://www.biospectrumasia.com/news/25/28824/biocytogen-establishes-korean-subsidiary-to-further-strengthen-strategic-presence-in-asia-pacific.html",
   "snippet": "Biocytogen Pharmaceuticals has formally created its South Korean subsidiary, Biocytogen Korea Co."
- },
- {
-  "source": "BioSpectrum Asia",
-  "date": "2026-12-18",
-  "title": "Biocytogen establishes Korean subsidiary to further strengthen strategic presence in Asia-Pacific",
-  "url": "https://www.biospectrumasia.com/news/51/28824/biocytogen-establishes-korean-subsidiary-to-further-strengthen-strategic-presence-in-asia-pacific.html",
-  "snippet": "Biocytogen Pharmaceuticals (Beijing) has set up a Korean subsidiary."
  },
  {
   "source": "BusinessKorea",
@@ -386,13 +414,6 @@ const ARTICLES = [
   "title": "XtalPi and JW Holdings announce partnership to roll out Physical AI Labs for pharma and materials discovery in South Korea",
   "url": "https://www.biospectrumasia.com/news/25/28815/xtalpi-and-jw-holdings-announce-partnership-to-roll-out-physical-ai-labs-for-pharma-and-materials-discovery-in-south-korea.html",
   "snippet": "XtalPi and JW Holdings agreed to a five-year exclusive deal to commercialise XtalPi's autonomous labs in South Korea."
- },
- {
-  "source": "BioSpectrum Asia",
-  "date": "2026-12-17",
-  "title": "XtalPi and JW Holdings announce partnership to roll out Physical AI Labs for pharma and materials discovery in South Korea",
-  "url": "https://www.biospectrumasia.com/news/51/28815/xtalpi-and-jw-holdings-announce-partnership-to-roll-out-physical-ai-labs-for-pharma-and-materials-discovery-in-south-korea.html",
-  "snippet": "XtalPi, an AI and robotics-driven discovery company, is partnering with JW Holdings."
  },
  {
   "source": "BusinessKorea",
@@ -451,6 +472,13 @@ const ARTICLES = [
   "snippet": "Hugel has partnered with LRM in regenerative aesthetics."
  },
  {
+  "source": "Korea Biomedical Review",
+  "date": "2026-12-16",
+  "title": "[ASH 2026] Hanmi's tuspetinib combination shows 79.4% composite complete remission rate in newly diagnosed AML",
+  "url": "https://www.koreabiomed.com/news/articleView.html?idxno=34206",
+  "snippet": "Hanmi's tuspetinib plus venetoclax and azacitidine achieved a 79.4% composite CR rate in newly diagnosed AML in a phase 1/2 trial."
+ },
+ {
   "source": "BusinessKorea",
   "date": "2026-12-15",
   "title": "Hanmi Pharmaceutical Group Reports Data Breach Affecting Sensitive Personal Information",
@@ -486,13 +514,6 @@ const ARTICLES = [
   "snippet": "Daewoong Pharmaceutical has entered a joint development and option agreement with Qymune for QYM2, a next-generation T-cell engager."
  },
  {
-  "source": "BioSpectrum Asia",
-  "date": "2026-12-14",
-  "title": "Korea's Daewoong Pharmaceutical joins hands with US-based Qymune to develop bispecific T-cell engager",
-  "url": "https://www.biospectrumasia.com/news/51/28794/koreas-daewoong-pharmaceutical-joins-hands-with-us-based-qymune-to-develop-bispecific-t-cell-engager.html",
-  "snippet": "Daewoong Pharmaceutical has entered into a joint development and option agreement with Qymune."
- },
- {
   "source": "BusinessKorea",
   "date": "2026-12-14",
   "title": "Celltrion's Herzuma SC Nears European Approval, Marking First Milestone for Proprietary Formulation Technology",
@@ -526,13 +547,6 @@ const ARTICLES = [
   "title": "Shukra MedTech establishes JV with South Korea's EOFlow for local manufacturing of wearable insulin patch pumps",
   "url": "https://www.biospectrumasia.com/news/27/28777/shukra-medtech-establishes-jv-with-south-koreas-eoflow-for-local-manufacturing-of-wearable-insulin-patch-pumps.html",
   "snippet": "Shukra MedTech has signed a definitive joint venture agreement with South Korea's EOFlow to manufacture wearable insulin patch pumps locally."
- },
- {
-  "source": "BioSpectrum Asia",
-  "date": "2026-12-10",
-  "title": "Shukra MedTech establishes JV with South Korea's EOFlow for local manufacturing of wearable insulin patch pumps",
-  "url": "https://www.biospectrumasia.com/news/51/28777/shukra-medtech-establishes-jv-with-south-koreas-eoflow-for-local-manufacturing-of-wearable-insulin-patch-pumps.html",
-  "snippet": "Shukra MedTech has executed a definitive joint venture agreement with South Korean medtech firm EOFlow."
  },
  {
   "source": "BusinessKorea",
@@ -626,6 +640,13 @@ const ARTICLES = [
   "snippet": "Two professors received the sixth KSRM-CHA Award for fertility preservation and embryo implantation research."
  },
  {
+  "source": "Korea Biomedical Review",
+  "date": "2026-12-08",
+  "title": "Hanmi Pharm CEO steps down after 9 months amid boardroom discord",
+  "url": "https://www.koreabiomed.com/news/articleView.html?idxno=34129",
+  "snippet": "Hanmi Pharmaceutical CEO Hwang Sang-yeon is resigning after nine months following disagreements with the board."
+ },
+ {
   "source": "BusinessKorea",
   "date": "2026-12-07",
   "title": "SK Biopharma Expands Cenobamate Global Push",
@@ -640,11 +661,11 @@ const ARTICLES = [
   "snippet": "Merck and Binex have entered a strategic partnership combining Binex's CDMO development capabilities with Merck's bioprocessing offering."
  },
  {
-  "source": "BioSpectrum Asia",
-  "date": "2026-12-06",
-  "title": "Merck partners with Korea's Binex for integrated development and manufacturing workflow",
-  "url": "https://www.biospectrumasia.com/news/40/28759/merck-partners-with-koreas-binex-for-integrated-development-and-manufacturing-workflow.html",
-  "snippet": "Merck and Binex have entered into a strategic partnership, bringing together South Korea-based Binex's CDMO capabilities."
+  "source": "BusinessKorea",
+  "date": "2026-12-04",
+  "title": "L&K Biomed Enters Brazil Spinal Device Market",
+  "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=282937",
+  "snippet": "L&K Biomed received Brazilian approval for its flagship expandable spinal cage, opening a market estimated at about $477 million."
  },
  {
   "source": "BusinessKorea",
@@ -659,6 +680,13 @@ const ARTICLES = [
   "title": "Korean drugmakers step up global search for next novel medicines",
   "url": "https://www.theinvestor.co.kr/article/10956951",
   "snippet": "Korean biopharma companies are setting up overseas innovation hubs and partnerships, with a focus on China."
+ },
+ {
+  "source": "Korea Herald Health",
+  "date": "2026-12-02",
+  "title": "Korean drugmakers step up global search for next novel medicines",
+  "url": "https://www.koreaherald.com/article/10956667",
+  "snippet": "Korean biopharma firms are opening overseas innovation hubs and partnering with foreign startups to find new drug candidates."
  },
  {
   "source": "BusinessKorea",
@@ -822,13 +850,6 @@ const ARTICLES = [
   "snippet": "CHA's Cha Kwang-yul outlined plans for cell-based treatments and healthy aging at a keynote in Busan."
  },
  {
-  "source": "Korea Herald Health",
-  "date": "2026-11-11",
-  "title": "Cigarette tax debate revived after 11 years without a hike",
-  "url": "https://www.koreaherald.com/article/10933946",
-  "snippet": "A medical expert proposed nearly doubling cigarette prices from 4,500 won to 8,500 won."
- },
- {
   "source": "BusinessKorea",
   "date": "2026-11-05",
   "title": "K-Bio Showcases Blood Cancer Data at ASH 2026",
@@ -848,8 +869,7 @@ const ARTICLES = [
   "title": "GC Biopharma, Hanmi Seal Fabry Drug Deal",
   "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=280066",
   "snippet": "A collaboration between GC Biopharma and Hanmi has produced a global technology export deal worth 630 billion won ($475 million)."
- }
-];
+ }];
 const SOURCES = ["BioSpectrum Asia","BusinessKorea","Korea Biomedical Review","Korea Herald Health","The Investor - Bio"];
 const SOURCE_COLORS = {"BioSpectrum Asia":"c1","BusinessKorea":"c2","Korea Biomedical Review":"c3","Korea Herald Health":"c4","The Investor - Bio":"c5"};
 const SOURCE_HEX = {c1:"#1c7a3e",c2:"#a15c07",c3:"#1e58b0",c4:"#8a2d8a",c5:"#b5342f"};
